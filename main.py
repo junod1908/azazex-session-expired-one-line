@@ -1,22 +1,33 @@
-"""One-line entry for 'Your session has expired — the one line' (Azazex).
+"""Entry program for the make.fun one-sentence competition
+"Your session has expired — the one line" (sponsor: Azazex).
 
-Writes the single entry line to /output/entry.txt.
-The line is the whole entry: one sentence, one line, no trailing newline.
+Running this module writes the single entry line to /output/entry.txt.
 """
 
-import os
+from pathlib import Path
 
-LINE = "Your session has expired. Your unsaved work is gone \u2014 but the login screen still remembers you."
+ENTRY_LINE = "Your session has expired. Your unsaved work is gone — but the login screen still remembers you."
+
+OUTPUT_PATH = Path("/output/entry.txt")
+MAX_LINE_LENGTH = 199
+
+
+def check_line(line: str) -> None:
+    """Raise ValueError if the line breaks the competition format."""
+    if len(line) == 0:
+        raise ValueError("entry line is empty; it needs at least 1 character")
+    if len(line) > MAX_LINE_LENGTH:
+        raise ValueError(
+            f"entry line is {len(line)} characters; the limit is {MAX_LINE_LENGTH}"
+        )
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry line must be a single line without newlines")
 
 
 def main() -> None:
-    if not (1 <= len(LINE) <= 199):
-        raise ValueError("entry line must be 1-199 characters")
-    if "\n" in LINE or "\r" in LINE:
-        raise ValueError("entry must be a single line")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(LINE)
+    check_line(ENTRY_LINE)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(ENTRY_LINE, encoding="utf-8")
 
 
 if __name__ == "__main__":
